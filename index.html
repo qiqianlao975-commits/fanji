@@ -153,72 +153,43 @@ render();
 <div id="modelLayer"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';
 const layer=document.getElementById('modelLayer');
 try{
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,120);
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);
- renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
- layer.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xe7e1d3,0x39352e,2.1));
- const key=new THREE.DirectionalLight(0xffdfb2,2.2);key.position.set(-5,9,6);scene.add(key);
- const mat=(color,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
- const coat=mat(0x343c35),cloth=mat(0x44483e),skin=mat(0xb9825e),leather=mat(0x292720),brass=mat(0x9b8151,.55,.35);
- function mesh(g,m,parent,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
- function capsule(parent,m,x,y,z,r,len){return mesh(new THREE.CapsuleGeometry(r,len,4,8),m,parent,x,y,z)}
- // A fully volumetric first-pass soldier mesh, replacing the old block-built NPC.
- const soldier=new THREE.Group();soldier.position.set(-2.4,0,1.5);scene.add(soldier);
- mesh(new THREE.CylinderGeometry(.25,.32,.82,12),coat,soldier,0,1.02,0);
- mesh(new THREE.SphereGeometry(.27,16,12),skin,soldier,0,1.72,0);
- mesh(new THREE.SphereGeometry(.285,16,10,0,Math.PI*2,0,Math.PI*.53),cloth,soldier,0,1.82,0);
- mesh(new THREE.BoxGeometry(.49,.13,.3),cloth,soldier,0,1.91,-.015);
- // facial planes and ears
- mesh(new THREE.SphereGeometry(.035,8,8),mat(0x201914),soldier,-.09,1.75,-.235);
- mesh(new THREE.SphereGeometry(.035,8,8),mat(0x201914),soldier,.09,1.75,-.235);
- mesh(new THREE.SphereGeometry(.035,8,8),skin,soldier,0,1.68,-.245);
- // visible eyes, brows, nose bridge, nostrils and mouth, facing the camera
- const eyeWhite=mat(0xe0d6c5),iris=mat(0x30251d),brow=mat(0x34251e),mouth=mat(0x56352d);
- for(const ex of [-.09,.09]){
-  mesh(new THREE.SphereGeometry(.037,12,8),eyeWhite,soldier,ex,1.755,-.252);
-  mesh(new THREE.SphereGeometry(.018,10,8),iris,soldier,ex,1.755,-.282);
-  const browMesh=mesh(new THREE.BoxGeometry(.075,.018,.025),brow,soldier,ex,1.805,-.25);browMesh.rotation.z=ex<0?-.08:.08;
- }
- const nose=mesh(new THREE.SphereGeometry(.045,10,8),skin,soldier,0,1.715,-.27);nose.scale.set(.72,1.0,1.15);
- mesh(new THREE.BoxGeometry(.07,.014,.012),mouth,soldier,0,1.635,-.255);
-
- mesh(new THREE.SphereGeometry(.055,8,8),skin,soldier,-.28,1.7,0);
- mesh(new THREE.SphereGeometry(.055,8,8),skin,soldier,.28,1.7,0);
- // collar, chest straps, belt, pouches
- mesh(new THREE.TorusGeometry(.13,.035,6,16),leather,soldier,0,1.42,0);
- mesh(new THREE.BoxGeometry(.065,.55,.045),leather,soldier,-.11,1.28,-.18).rotation.z=-.25;
- mesh(new THREE.BoxGeometry(.065,.55,.045),leather,soldier,.11,1.28,-.18).rotation.z=.25;
- mesh(new THREE.CylinderGeometry(.28,.28,.075,12),leather,soldier,0,.82,0);
- mesh(new THREE.BoxGeometry(.09,.08,.035),brass,soldier,0,.82,-.29);
- mesh(new THREE.BoxGeometry(.16,.18,.1),coat,soldier,-.19,1.18,-.22);
- mesh(new THREE.BoxGeometry(.16,.18,.1),coat,soldier,.19,1.18,-.22);
- // articulated-looking sleeves, hands, trousers and boots
- const armL=capsule(soldier,coat,-.36,1.24,0,.105,.45);armL.rotation.z=-.12;
- const armR=capsule(soldier,coat,.36,1.24,0,.105,.45);armR.rotation.z=.12;
- capsule(soldier,skin,-.38,.91,-.015,.075,.12);capsule(soldier,skin,.38,.91,-.015,.075,.12);
- capsule(soldier,cloth,-.13,.43,0,.12,.45);capsule(soldier,cloth,.13,.43,0,.12,.45);
- mesh(new THREE.BoxGeometry(.22,.13,.38),leather,soldier,-.13,.13,-.045);
- mesh(new THREE.BoxGeometry(.22,.13,.38),leather,soldier,.13,.13,-.045);
- // Low-poly vintage vehicle with a complete procedural body and wheels.
- const car=new THREE.Group();car.position.set(7,0,2);scene.add(car);
- mesh(new THREE.BoxGeometry(1.65,.48,3.25),mat(0x333a36),car,0,.68,0);
- const clock=new THREE.Clock();let attackUntil=0;
- window.__nanjing3DAttack=()=>{attackUntil=performance.now()+650};
- mesh(new THREE.BoxGeometry(1.35,.58,1.55),mat(0x303a3a,.35),car,0,1.12,-.18);
- mesh(new THREE.BoxGeometry(1.38,.08,1.58),mat(0x202522),car,0,1.43,-.18);
- for(const x of [-.86,.86])for(const z of [-1.05,1.05]){
-  const w=mesh(new THREE.CylinderGeometry(.34,.34,.17,16),leather,car,x,.39,z);w.rotation.z=Math.PI/2;
-  mesh(new THREE.CylinderGeometry(.16,.16,.18,12),brass,car,x,.39,z).rotation.z=Math.PI/2;
- }
- for(const x of [-.58,.58]){mesh(new THREE.BoxGeometry(.24,.16,.07),mat(0xd4bd83,.35),car,x,.84,-1.66);mesh(new THREE.BoxGeometry(.24,.13,.07),mat(0x7c3328),car,x,.83,1.66)}
- function sync(){const dt=Math.min(clock.getDelta(),.05),now=performance.now(),t=now*.001;const s=window.__nanjingCameraState?.();if(s){camera.position.set(s.x,s.y,s.z);camera.rotation.order='YXZ';camera.rotation.set(s.pitch,s.yaw,0);soldier.visible=s.active;car.visible=s.active;if(s.active){const striking=now<attackUntil;const pulse=Math.sin(t*2.1);soldier.position.y=.012*pulse;soldier.rotation.y=.035*Math.sin(t*.7);armL.rotation.x=striking?-1.25+.12*Math.sin(t*35):.06*Math.sin(t*1.7);armR.rotation.x=striking?-.85+.12*Math.sin(t*35):-.06*Math.sin(t*1.7);armL.rotation.z=-.12+(striking?-.48:0);armR.rotation.z=.12+(striking?.18:0)}}renderer.render(scene,camera);requestAnimationFrame(sync)}
- sync();
- addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-}catch(e){console.warn('3D mesh layer unavailable; base game remains active.',e)}
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;layer.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe7e1d3,0x39352e,2.1));const sun=new THREE.DirectionalLight(0xffdfb2,2.2);sun.position.set(-5,9,6);scene.add(sun);
+const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+function mesh(g,m,p,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
+const loader=new GLTFLoader(),status={};window.__nanjingAssetStatus=status;
+const paths={storySoldier:'assets/models/story-soldier.glb',civilian:'assets/models/civilian.glb',streetCar:'assets/models/street-car.glb',buildingA:'assets/models/nanjing-building-a.glb',buildingB:'assets/models/nanjing-building-b.glb',rubble:'assets/models/street-rubble.glb'};
+function load(key,parent,pos,scale=1){return new Promise(resolve=>loader.load(paths[key],g=>{const o=g.scene;o.position.set(...pos);o.scale.setScalar(scale);o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});parent.add(o);status[key]='loaded';resolve(o)},undefined,e=>{status[key]='missing';console.info('GLB not installed:',key);resolve(null)}))}
+const skin=mat(0xb9825e),coat=mat(0x343c35),cloth=mat(0x44483e),leather=mat(0x292720),brass=mat(0x9b8151);
+const npcRoot=new THREE.Group();scene.add(npcRoot);
+const npcFallback=new THREE.Group();npcFallback.position.set(-2.4,0,1.5);npcRoot.add(npcFallback);
+mesh(new THREE.CylinderGeometry(.25,.32,.82,16),coat,npcFallback,0,1.02,0);mesh(new THREE.SphereGeometry(.27,20,16),skin,npcFallback,0,1.72,0);mesh(new THREE.SphereGeometry(.285,20,12,0,Math.PI*2,0,Math.PI*.53),cloth,npcFallback,0,1.82,0);
+mesh(new THREE.BoxGeometry(.49,.13,.3),cloth,npcFallback,0,1.91,-.015);mesh(new THREE.TorusGeometry(.13,.035,8,18),leather,npcFallback,0,1.42,0);mesh(new THREE.CylinderGeometry(.28,.28,.075,16),leather,npcFallback,0,.82,0);
+const arms=[mesh(new THREE.CapsuleGeometry(.105,.45,4,8),coat,npcFallback,-.36,1.24,0),mesh(new THREE.CapsuleGeometry(.105,.45,4,8),coat,npcFallback,.36,1.24,0)];
+const npcGLB=new THREE.Group();npcRoot.add(npcGLB);npcGLB.visible=false;
+load('storySoldier',npcGLB,[-2.4,0,1.5]).then(o=>{if(o){npcGLB.visible=true;npcFallback.visible=false}});
+const carRoot=new THREE.Group();carRoot.position.set(7,0,2);scene.add(carRoot);const carFallback=new THREE.Group();carRoot.add(carFallback);
+mesh(new THREE.BoxGeometry(1.65,.48,3.25),mat(0x333a36),carFallback,0,.68,0);mesh(new THREE.BoxGeometry(1.35,.58,1.55),mat(0x303a3a),carFallback,0,1.12,-.18);
+for(const x of [-.86,.86])for(const z of [-1.05,1.05]){const w=mesh(new THREE.CylinderGeometry(.34,.34,.17,16),leather,carFallback,x,.39,z);w.rotation.z=Math.PI/2}
+const carGLB=new THREE.Group();carRoot.add(carGLB);carGLB.visible=false;load('streetCar',carGLB,[0,0,0]).then(o=>{if(o){carGLB.visible=true;carFallback.visible=false}});
+const env=new THREE.Group();scene.add(env);
+load('civilian',env,[4.2,0,-8]);load('buildingA',env,[-9,0,-7]);load('buildingB',env,[10,0,-9]);load('rubble',env,[0,0,0]);
+/* Player has no full-body mesh: only a camera-mounted first-person fist. */
+scene.add(camera);const fist=new THREE.Group();camera.add(fist);
+const sleeve=mesh(new THREE.CapsuleGeometry(.105,.48,6,12),coat,fist,.015,-.34,-.67);sleeve.rotation.z=-.2;
+mesh(new THREE.BoxGeometry(.22,.18,.13),skin,fist,.015,-.10,-.76);
+for(let i=0;i<4;i++){const f=mesh(new THREE.CapsuleGeometry(.028,.105,4,8),skin,fist,-.055+i*.047,-.20,-.80);f.rotation.z=-.12;mesh(new THREE.SphereGeometry(.033,10,8),skin,fist,-.055+i*.047,-.12,-.84)}
+const thumb=mesh(new THREE.CapsuleGeometry(.03,.10,4,8),skin,fist,.14,-.13,-.76);thumb.rotation.z=-.85;fist.visible=false;
+let punchAt=0;window.__nanjing3DAttack=()=>{punchAt=performance.now();fist.visible=true};
+const clock=new THREE.Clock();
+function tick(){const now=performance.now(),t=now*.001,s=window.__nanjingCameraState?.();if(s){camera.position.set(s.x,s.y,s.z);camera.rotation.order='YXZ';camera.rotation.set(s.pitch,s.yaw,0);npcRoot.visible=carRoot.visible=env.visible=s.active;npcFallback.position.y=.008*Math.sin(t*2);npcFallback.rotation.y=.018*Math.sin(t*.7);arms[0].rotation.x=.025*Math.sin(t*1.2);arms[1].rotation.x=-.025*Math.sin(t*1.2)}
+if(punchAt){const p=Math.min(1,(now-punchAt)/420),v=Math.sin(Math.PI*p);fist.visible=p<1;fist.position.set(.24-.12*v,-.18+.08*v,-.10-.28*v);fist.rotation.set(-.12*v,.08*v,-.38*v);if(p>=1){punchAt=0;fist.position.set(0,0,0);fist.rotation.set(0,0,0)}}
+renderer.render(scene,camera);requestAnimationFrame(tick)}
+tick();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+}catch(e){console.warn('3D/GLB layer unavailable; original scene remains.',e)}
 </script></body></html>
