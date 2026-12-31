@@ -153,7 +153,6 @@ render();
 <div id="modelLayer"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';
 const layer=document.getElementById('modelLayer');
 try{
  const scene=new THREE.Scene();
@@ -208,19 +207,10 @@ try{
  mesh(new THREE.BoxGeometry(.22,.13,.38),leather,soldier,.13,.13,-.045);
  // low-poly vintage vehicle with curved wheel geometry and glass cabin
  // Real skinned GLB character prototype. Procedural mesh remains as a safe fallback.
- const gltfLoader=new GLTFLoader();let realCharacter=null,mixer=null;const clock=new THREE.Clock();
- gltfLoader.load('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb',g=>{
-  realCharacter=g.scene;
-  const bounds=new THREE.Box3().setFromObject(realCharacter),size=new THREE.Vector3();bounds.getSize(size);
-  const factor=1.82/Math.max(size.y,.001);realCharacter.scale.setScalar(factor);
-  const center=new THREE.Vector3();bounds.getCenter(center);
-  realCharacter.position.set(-2.4-center.x*factor,-bounds.min.y*factor,1.5-center.z*factor);
-  realCharacter.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-  scene.add(realCharacter);soldier.visible=false;
-  if(g.animations&&g.animations.length){mixer=new THREE.AnimationMixer(realCharacter);mixer.clipAction(g.animations[0]).play();}
- },undefined,e=>console.warn('GLB character unavailable; procedural fallback stays active.',e));
- const car=new THREE.Group();car.position.set(7,0,2);car.rotation.y=Math.PI;scene.add(car);
- mesh(new THREE.BoxGeometry(1.65,.48,3.25),mat(0x333a36),car,0,.68,0);
+ const gltfLoader=new  // Keep the original custom soldier mesh active; animate it locally without external assets.
+ const clock=new THREE.Clock();let attackUntil=0;
+ window.__nanjing3DAttack=()=>{attackUntil=performance.now()+420};
+BoxGeometry(1.65,.48,3.25),mat(0x333a36),car,0,.68,0);
  mesh(new THREE.BoxGeometry(1.35,.58,1.55),mat(0x303a3a,.35),car,0,1.12,-.18);
  mesh(new THREE.BoxGeometry(1.38,.08,1.58),mat(0x202522),car,0,1.43,-.18);
  for(const x of [-.86,.86])for(const z of [-1.05,1.05]){
@@ -228,7 +218,7 @@ try{
   mesh(new THREE.CylinderGeometry(.16,.16,.18,12),brass,car,x,.39,z).rotation.z=Math.PI/2;
  }
  for(const x of [-.58,.58]){mesh(new THREE.BoxGeometry(.24,.16,.07),mat(0xd4bd83,.35),car,x,.84,-1.66);mesh(new THREE.BoxGeometry(.24,.13,.07),mat(0x7c3328),car,x,.83,1.66)}
- function sync(){const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);const s=window.__nanjingCameraState?.();if(s){camera.position.set(s.x,s.y,s.z);camera.rotation.order='YXZ';camera.rotation.set(s.pitch,s.yaw,0);soldier.visible=s.active&&!realCharacter;if(realCharacter)realCharacter.visible=s.active;car.visible=s.active}renderer.render(scene,camera);requestAnimationFrame(sync)}
+ function sync(){const dt=Math.min(clock.getDelta(),.05),now=performance.now(),t=now*.001;const s=window.__nanjingCameraState?.();if(s){camera.position.set(s.x,s.y,s.z);camera.rotation.order='YXZ';camera.rotation.set(s.pitch,s.yaw,0);soldier.visible=s.active;car.visible=s.active;if(s.active){const striking=now<attackUntil;const pulse=Math.sin(t*2.1);soldier.position.y=.012*pulse;soldier.rotation.y=.035*Math.sin(t*.7);armL.rotation.x=striking?-1.25+.12*Math.sin(t*35):.06*Math.sin(t*1.7);armR.rotation.x=striking?-.85+.12*Math.sin(t*35):-.06*Math.sin(t*1.7);armL.rotation.z=-.12+(striking?-.48:0);armR.rotation.z=.12+(striking?.18:0)}}renderer.render(scene,camera);requestAnimationFrame(sync)}
  sync();
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }catch(e){console.warn('3D mesh layer unavailable; base game remains active.',e)}
