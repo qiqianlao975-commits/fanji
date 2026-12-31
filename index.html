@@ -205,12 +205,11 @@ try{
  capsule(soldier,cloth,-.13,.43,0,.12,.45);capsule(soldier,cloth,.13,.43,0,.12,.45);
  mesh(new THREE.BoxGeometry(.22,.13,.38),leather,soldier,-.13,.13,-.045);
  mesh(new THREE.BoxGeometry(.22,.13,.38),leather,soldier,.13,.13,-.045);
- // low-poly vintage vehicle with curved wheel geometry and glass cabin
- // Real skinned GLB character prototype. Procedural mesh remains as a safe fallback.
- const gltfLoader=new  // Keep the original custom soldier mesh active; animate it locally without external assets.
+ // Low-poly vintage vehicle with a complete procedural body and wheels.
+ const car=new THREE.Group();car.position.set(7,0,2);scene.add(car);
+ mesh(new THREE.BoxGeometry(1.65,.48,3.25),mat(0x333a36),car,0,.68,0);
  const clock=new THREE.Clock();let attackUntil=0;
- window.__nanjing3DAttack=()=>{attackUntil=performance.now()+420};
-BoxGeometry(1.65,.48,3.25),mat(0x333a36),car,0,.68,0);
+ window.__nanjing3DAttack=()=>{attackUntil=performance.now()+650};
  mesh(new THREE.BoxGeometry(1.35,.58,1.55),mat(0x303a3a,.35),car,0,1.12,-.18);
  mesh(new THREE.BoxGeometry(1.38,.08,1.58),mat(0x202522),car,0,1.43,-.18);
  for(const x of [-.86,.86])for(const z of [-1.05,1.05]){
