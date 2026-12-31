@@ -142,7 +142,7 @@ var look=document.getElementById("look"),lid=null,lx=0,ly=0;look.addEventListene
 function startSound(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();audio.resume();if(soundTimer)return;function boom(){if(!audio)return;var t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.type="sawtooth";osc.frequency.setValueAtTime(72,t);osc.frequency.exponentialRampToValueAtTime(28,t+1.7);filter.type="lowpass";filter.frequency.value=145;gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.18,t+.08);gain.gain.exponentialRampToValueAtTime(.0001,t+2.8);osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+2.9);soundTimer=setTimeout(function(){soundTimer=0;if(document.getElementById("cover").style.display==="none")boom()},9000+Math.random()*6000)}boom()}catch(e){}}
 function jump(){if(jumpY<=0.001){jumpV=5.2}}
 document.getElementById("jump").addEventListener("pointerdown",function(e){e.preventDefault();jump()});
-function attack(){if(dialogue)return;attackUntil=performance.now()+420;var arm=document.getElementById("strike");arm.classList.remove("swing");void arm.offsetWidth;arm.classList.add("swing");var h=document.getElementById("hint");h.textContent="挥击动作";h.style.display="block";setTimeout(function(){h.style.display="none"},550)}
+function attack(){if(dialogue)return;attackUntil=performance.now()+420;if(window.__nanjing3DAttack)window.__nanjing3DAttack();var arm=document.getElementById("strike");arm.classList.remove("swing");void arm.offsetWidth;arm.classList.add("swing");var h=document.getElementById("hint");h.textContent="挥击动作";h.style.display="block";setTimeout(function(){h.style.display="none"},550)}
 document.getElementById("attack").addEventListener("pointerdown",function(e){e.preventDefault();attack()});
 function render(){requestAnimationFrame(render);var now=performance.now(),dt=Math.min(.04,(now-last)/1000||.016);last=now;if(!dialogue&&document.getElementById("cover").style.display==="none"){var f=-my*4*dt,side=mx*4*dt,dx=-Math.sin(yaw)*f+Math.cos(yaw)*side,dz=-Math.cos(yaw)*f-Math.sin(yaw)*side;if(!blocked(px+dx,pz))px+=dx;if(!blocked(px,pz+dz))pz+=dz}if(jumpY>0||jumpV>0){jumpY+=jumpV*dt;jumpV-=12*dt;if(jumpY<0){jumpY=0;jumpV=0}}
 gl.clearColor(.43,.49,.48,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);drawBox(0,-.15,0,60,.15,60,[.34,.35,.31]);streetDetails();houses.forEach(h=>building(h[0],h[1],h[2],h[3],h[4],h[5]));facadeWear();car(-8,3);person(4.2,-8,[.38,.34,.29],"elder");drawBox(5.15,.28,-7.65,.42,.25,.32,[.48,.34,.18]);drawBox(5.15,.53,-7.65,.35,.04,.27,[.56,.43,.25]);}
@@ -178,6 +178,16 @@ try{
  mesh(new THREE.SphereGeometry(.035,8,8),mat(0x201914),soldier,-.09,1.75,-.235);
  mesh(new THREE.SphereGeometry(.035,8,8),mat(0x201914),soldier,.09,1.75,-.235);
  mesh(new THREE.SphereGeometry(.035,8,8),skin,soldier,0,1.68,-.245);
+ // visible eyes, brows, nose bridge, nostrils and mouth, facing the camera
+ const eyeWhite=mat(0xe0d6c5),iris=mat(0x30251d),brow=mat(0x34251e),mouth=mat(0x56352d);
+ for(const ex of [-.09,.09]){
+  mesh(new THREE.SphereGeometry(.037,12,8),eyeWhite,soldier,ex,1.755,-.252);
+  mesh(new THREE.SphereGeometry(.018,10,8),iris,soldier,ex,1.755,-.282);
+  const browMesh=mesh(new THREE.BoxGeometry(.075,.018,.025),brow,soldier,ex,1.805,-.25);browMesh.rotation.z=ex<0?-.08:.08;
+ }
+ const nose=mesh(new THREE.SphereGeometry(.045,10,8),skin,soldier,0,1.715,-.27);nose.scale.set(.72,1.0,1.15);
+ mesh(new THREE.BoxGeometry(.07,.014,.012),mouth,soldier,0,1.635,-.255);
+
  mesh(new THREE.SphereGeometry(.055,8,8),skin,soldier,-.28,1.7,0);
  mesh(new THREE.SphereGeometry(.055,8,8),skin,soldier,.28,1.7,0);
  // collar, chest straps, belt, pouches
@@ -205,7 +215,7 @@ try{
   mesh(new THREE.CylinderGeometry(.16,.16,.18,12),brass,car,x,.39,z).rotation.z=Math.PI/2;
  }
  for(const x of [-.58,.58]){mesh(new THREE.BoxGeometry(.24,.16,.07),mat(0xd4bd83,.35),car,x,.84,-1.66);mesh(new THREE.BoxGeometry(.24,.13,.07),mat(0x7c3328),car,x,.83,1.66)}
- function sync(){const s=window.__nanjingCameraState?.();if(s){camera.position.set(s.x,s.y,s.z);camera.rotation.order='YXZ';camera.rotation.set(s.pitch,-s.yaw,0);soldier.visible=s.active;car.visible=s.active}renderer.render(scene,camera);requestAnimationFrame(sync)}
+ function sync(){const s=window.__nanjingCameraState?.();if(s){camera.position.set(s.x,s.y,s.z);camera.rotation.order='YXZ';camera.rotation.set(s.pitch,s.yaw,0);soldier.visible=s.active;car.visible=s.active}renderer.render(scene,camera);requestAnimationFrame(sync)}
  sync();
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }catch(e){console.warn('3D mesh layer unavailable; base game remains active.',e)}
