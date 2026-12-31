@@ -35,6 +35,14 @@
 <div id="joy"><div id="knob"></div></div><div id="look"></div><button id="act">互动</button><div id="hint"></div>
 <div id="dialog"><div id="speaker"></div><div id="line"></div><button id="next">继续</button></div><div id="toast"></div>
 <div id="cover"><div id="card"><small>历史叙事 · 第一人称 3D 原型</small><h1>南京：最后的黎明</h1><small>第一章 · 南京外围</small><p>1937年12月，南京外围。撤退途中，林远与原部队失散。你将寻找战友，并帮助一名需要援助的平民。<br><br>本模块采用半写实灰盒场景，先完成可玩流程，再逐步替换精细人物、建筑和动画。</p><button id="start">进入游戏</button><p style="text-align:center;font-size:10px;color:#999;margin-bottom:0">建议横屏体验 · 左侧移动，右侧转动视角</p></div></div>
+<script>
+(()=>{const cover=document.querySelector("#cover"),start=document.querySelector("#start"),toast=document.querySelector("#toast");
+start.addEventListener("click",()=>{start.disabled=true;start.textContent="正在启动…";setTimeout(()=>{if(cover.style.display!=="none"){start.disabled=false;start.textContent="重新启动";toast.textContent="游戏模块没有成功加载，请检查网络后刷新页面";toast.style.opacity="1"}},5000)});
+function fail(msg){if(cover.style.display!=="none"){start.disabled=false;start.textContent="重新启动";toast.textContent="游戏加载失败："+String(msg).slice(0,90);toast.style.opacity="1"}}
+window.addEventListener("error",e=>fail(e.message||"脚本错误"));
+window.addEventListener("unhandledrejection",e=>fail(e.reason?.message||e.reason||"模块加载错误"));
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from "three";
